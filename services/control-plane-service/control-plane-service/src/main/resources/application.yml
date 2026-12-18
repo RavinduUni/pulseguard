@@ -1,0 +1,18 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: control-plane-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/pulseguard
+    username: postgres
+    password: secret
+  jpa:
+    hibernate:
+      ddl-auto: validate   # Flyway schema එකයි Entity classes ටිකයි match වෙනවද check කරනවා
+    open-in-view: false    # DB connection එක controller layer එක වෙනකම් අල්ලන් ඉන්නේ නෑ
+    show-sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
