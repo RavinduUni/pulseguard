@@ -3,10 +3,12 @@ package com.example.controller;
 import com.example.dto.CreateMonitorRequest;
 import com.example.dto.MonitorResponse;
 import com.example.dto.UpdateMonitorRequest;
+import com.example.security.UserPrincipal;
 import com.example.service.MonitorService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,32 +25,39 @@ public class MonitorController {
     }
 
     @PostMapping
-    public ResponseEntity<MonitorResponse> create(@RequestHeader("X-Workspace-Id")UUID workspaceId, @Valid @RequestBody CreateMonitorRequest request){
+    public ResponseEntity<MonitorResponse> create(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody CreateMonitorRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(monitorService.createMonitor(workspaceId,request));
+                .body(monitorService.createMonitor(principal.getWorkspaceId(), request));
     }
 
     @GetMapping
-    public ResponseEntity<List<MonitorResponse>> list(@RequestHeader("X-Workspace-Id") UUID workspaceId){
-        return ResponseEntity.ok(monitorService.listMonitors(workspaceId));
+    public ResponseEntity<List<MonitorResponse>> list(
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(monitorService.listMonitors(principal.getWorkspaceId()));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MonitorResponse> getOne(@RequestHeader("X-Workspace-Id") UUID workspaceId, @PathVariable UUID id){
-        return ResponseEntity.ok(monitorService.getMonitor(workspaceId, id));
+    public ResponseEntity<MonitorResponse> getOne(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID id) {
+        return ResponseEntity.ok(monitorService.getMonitor(principal.getWorkspaceId(), id));
     }
 
     @PatchMapping("/{id}")
     public ResponseEntity<MonitorResponse> update(
-            @RequestHeader("X-Workspace-Id") UUID workspaceId,
+            @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable UUID id,
             @Valid @RequestBody UpdateMonitorRequest request) {
-        return ResponseEntity.ok(monitorService.updateMonitor(workspaceId, id, request));
+        return ResponseEntity.ok(monitorService.updateMonitor(principal.getWorkspaceId(), id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete( @RequestHeader("X-Workspace-Id") UUID workspaceId, @PathVariable UUID id) {
-        monitorService.deleteMonitor(workspaceId, id);
+    public ResponseEntity<Void> delete(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID id) {
+        monitorService.deleteMonitor(principal.getWorkspaceId(), id);
         return ResponseEntity.noContent().build();
     }
 }
