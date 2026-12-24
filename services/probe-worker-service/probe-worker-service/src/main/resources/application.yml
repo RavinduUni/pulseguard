@@ -1,0 +1,20 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: probe-worker-service
+  threads:
+    virtual:
+      enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:StrongRedisPass123!}
+      timeout: 2s
+
+worker:
+  poll-interval-ms: 2000   # තත්පර 2න් 2ට Redis check කරනවා
+  batch-size: 20           # එකපාරකට උපරිම monitors 20ක් claim කරනවා
+  lease-seconds: 30        # Check කරන අතරේ වෙන worker කෙනෙක් ගන්නේ නැති වෙන්න තත්පර 30ක lease එකක්
