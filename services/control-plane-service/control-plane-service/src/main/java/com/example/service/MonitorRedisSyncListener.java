@@ -8,6 +8,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
@@ -50,7 +51,7 @@ public class MonitorRedisSyncListener {
             }
 
             log.info("Synced monitor {} to Redis (immediate={})", monitorId, event.scheduleImmediately());
-        } catch (JsonParseException ex) {
+        } catch (JacksonException ex) {
             log.error("Failed to serialize monitor config for {}", monitorId, ex);
         } catch (Exception ex) {
             log.error("Failed to sync monitor {} with Redis", monitorId, ex);
